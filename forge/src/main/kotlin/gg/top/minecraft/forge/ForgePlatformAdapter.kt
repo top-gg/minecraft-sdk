@@ -1,0 +1,62 @@
+package gg.top.minecraft.forge
+
+import gg.top.minecraft.platform.CommandHandler
+import gg.top.minecraft.platform.PlatformAdapter
+import net.minecraft.server.MinecraftServer
+import java.nio.file.Path
+import java.util.logging.Logger
+
+class ForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapter {
+
+    override val onlinePlayerCount: Int
+        get() = server.playerCount
+
+    override val maxPlayerCount: Int
+        get() = server.maxPlayers
+
+    override val tps: Double
+        get() {
+            val tickTimes = server.tickTimes
+            if (tickTimes.isEmpty()) return 20.0
+            val mspt = tickTimes.average() / 1_000_000.0
+            return if (mspt > 0) (1000.0 / mspt).coerceAtMost(20.0) else 20.0
+        }
+
+    override val motd: String
+        get() = server.motd
+
+    override val serverVersion: String
+        get() = server.serverVersion
+
+    override val platformName: String
+        get() = "Forge"
+
+    override val configDir: Path
+        get() = server.serverDirectory.toPath().resolve("config").resolve("topgg")
+
+    override val logger: Logger
+        get() = Logger.getLogger("Topgg")
+
+    override fun registerCommand(name: String, handler: CommandHandler) {
+        ForgeCommandBridge.register(server, name, handler)
+    }
+
+    override fun scheduleRepeating(task: () -> Unit, intervalTicks: Long) {
+        val thread = Thread({
+            while (!Thread.currentThread().isInterrupted) {
+                try {
+                    Thread.sleep(intervalTicks * 50)
+                    task()
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+        }, "Topgg-Reporter")
+        thread.isDaemon = true
+        thread.start()
+    }
+
+    override fun shutdown() {
+        // Daemon threads will stop on server shutdown
+    }
+}

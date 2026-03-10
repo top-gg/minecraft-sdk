@@ -4,6 +4,7 @@ pluginManagement {
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases")
         maven("https://repo.spongepowered.org/repository/maven-public/")
+        maven("https://maven.minecraftforge.net/")
     }
 }
 
@@ -15,3 +16,4 @@ include("spigot-legacy")
 include("fabric")
 include("neoforge")
 include("sponge")
+include("forge")

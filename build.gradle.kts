@@ -39,7 +39,7 @@ subprojects {
             "name" to modName,
         )
         inputs.properties(props)
-        filesMatching(listOf("plugin.yml", "fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/sponge_plugins.json")) {
+        filesMatching(listOf("plugin.yml", "fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "META-INF/sponge_plugins.json")) {
             expand(props)
         }
     }

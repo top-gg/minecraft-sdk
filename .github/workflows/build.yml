@@ -106,12 +106,6 @@ jobs:
             neoforge: "21.1.219"
           - mc: "1.21"
             neoforge: "21.0.167"
-          - mc: "1.20.6"
-            neoforge: "20.6.139"
-          - mc: "1.20.4"
-            neoforge: "20.4.251"
-          - mc: "1.20.2"
-            neoforge: "20.2.93"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -127,6 +121,34 @@ jobs:
         with:
           name: neoforge-${{ matrix.mc }}
           path: neoforge/build/libs/topgg-neoforge-*.jar
+
+  forge:
+    name: "Forge (MC ${{ matrix.mc }})"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mc: "1.20.1"
+            forge: "47.4.16"
+          - mc: "1.19.2"
+            forge: "43.5.2"
+          - mc: "1.18.2"
+            forge: "40.3.12"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v5
+      - run: >
+          ./gradlew :forge:build
+          -PforgeMcVersion=${{ matrix.mc }}
+          -PforgeVersion=${{ matrix.forge }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: forge-${{ matrix.mc }}
+          path: forge/build/libs/topgg-forge-*.jar
 
   sponge:
     name: "Sponge (MC ${{ matrix.mc }})"
