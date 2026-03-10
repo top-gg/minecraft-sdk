@@ -3,6 +3,7 @@ package gg.top.minecraft.fabric
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import net.minecraft.server.MinecraftServer
+import java.io.File
 import java.nio.file.Path
 import java.util.logging.Logger
 
@@ -16,8 +17,9 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
 
     override val tps: Double
         get() {
-            // Calculate TPS from average tick time
-            val mspt = server.tickTimes.average() / 1_000_000.0
+            val tickTimes = getTickTimes()
+            if (tickTimes.isEmpty()) return 20.0
+            val mspt = tickTimes.average() / 1_000_000.0
             return if (mspt > 0) (1000.0 / mspt).coerceAtMost(20.0) else 20.0
         }
 
@@ -31,7 +33,7 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
         get() = "Fabric"
 
     override val configDir: Path
-        get() = server.runDirectory.resolve("config").resolve("topgg")
+        get() = getRunDirectory().resolve("config").resolve("topgg")
 
     override val logger: Logger
         get() = Logger.getLogger("Topgg")
@@ -41,11 +43,10 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
     }
 
     override fun scheduleRepeating(task: () -> Unit, intervalTicks: Long) {
-        // Fabric doesn't have a built-in async scheduler — use a thread
         val thread = Thread({
             while (!Thread.currentThread().isInterrupted) {
                 try {
-                    Thread.sleep(intervalTicks * 50) // ticks to ms
+                    Thread.sleep(intervalTicks * 50)
                     task()
                 } catch (_: InterruptedException) {
                     break
@@ -58,5 +59,31 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
 
     override fun shutdown() {
         // Daemon threads will stop on server shutdown
+    }
+
+    private fun getTickTimes(): LongArray {
+        // Yarn mapping name varies across versions: tickTimes, averageTickTimes, etc.
+        return try {
+            val field = server.javaClass.fields.firstOrNull { it.type == LongArray::class.java }
+                ?: server.javaClass.declaredFields.firstOrNull { it.type == LongArray::class.java }
+            field?.isAccessible = true
+            field?.get(server) as? LongArray ?: LongArray(0)
+        } catch (_: Exception) {
+            LongArray(0)
+        }
+    }
+
+    private fun getRunDirectory(): Path {
+        // runDirectory returns Path in 1.21.4+ but File in older versions
+        return try {
+            val method = server.javaClass.methods.first { it.name == "getRunDirectory" || it.name == "method_24307" }
+            when (val result = method.invoke(server)) {
+                is Path -> result
+                is File -> result.toPath()
+                else -> Path.of(".")
+            }
+        } catch (_: Exception) {
+            Path.of(".")
+        }
     }
 }

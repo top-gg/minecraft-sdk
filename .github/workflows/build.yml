@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
 
+# Default Fabric properties so :fabric can configure even when building other modules
+env:
+  DEFAULT_FABRIC_PROPS: >
+    -PmcVersion=1.21.4
+    -PyarnVersion=1.21.4+build.8
+    -PfabricApiVersion=0.119.3+1.21.4
+    -PfabricLoaderVersion=0.16.10
+
 jobs:
   spigot:
     name: "Spigot (${{ matrix.module }})"
@@ -16,14 +24,14 @@ jobs:
           - module: spigot-legacy
             java: 21
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           java-version: ${{ matrix.java }}
           distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :${{ matrix.module }}:build
-      - uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :${{ matrix.module }}:build $DEFAULT_FABRIC_PROPS
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.module }}
           path: ${{ matrix.module }}/build/libs/*.jar
@@ -75,19 +83,19 @@ jobs:
             fabric_api: "0.77.0+1.18.2"
             loader: "0.16.10"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           java-version: 21
           distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :fabric:build
           -PmcVersion=${{ matrix.mc }}
           -PyarnVersion="${{ matrix.yarn }}"
           -PfabricApiVersion="${{ matrix.fabric_api }}"
           -PfabricLoaderVersion=${{ matrix.loader }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: fabric-${{ matrix.mc }}
           path: fabric/build/libs/topgg-fabric-*.jar
@@ -113,17 +121,18 @@ jobs:
           - mc: "1.20.2"
             neoforge: "20.2.93"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           java-version: 21
           distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :neoforge:build
           -PmcVersion=${{ matrix.mc }}
           -PneoforgeVersion=${{ matrix.neoforge }}
-      - uses: actions/upload-artifact@v4
+          $DEFAULT_FABRIC_PROPS
+      - uses: actions/upload-artifact@v7
         with:
           name: neoforge-${{ matrix.mc }}
           path: neoforge/build/libs/topgg-neoforge-*.jar
@@ -145,17 +154,18 @@ jobs:
           - mc: "1.18.2"
             sponge_api: "9.0.0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           java-version: 21
           distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :sponge:build
           -PmcVersion=${{ matrix.mc }}
           -PspongeApiVersion=${{ matrix.sponge_api }}
-      - uses: actions/upload-artifact@v4
+          $DEFAULT_FABRIC_PROPS
+      - uses: actions/upload-artifact@v7
         with:
           name: sponge-${{ matrix.mc }}
           path: sponge/build/libs/topgg-sponge-*.jar
