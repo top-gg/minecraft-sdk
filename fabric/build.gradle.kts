@@ -2,7 +2,7 @@ plugins {
     id("fabric-loom")
 }
 
-val mcVersion: String by project
+val fabricMcVersion: String by project
 val yarnVersion: String by project
 val fabricLoaderVersion: String by project
 val fabricApiVersion: String by project
@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:$mcVersion")
+    minecraft("com.mojang:minecraft:$fabricMcVersion")
     mappings("net.fabricmc:yarn:$yarnVersion:v2")
     modImplementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
@@ -36,6 +36,6 @@ tasks.jar {
 
 tasks.remapJar {
     archiveBaseName.set("topgg-fabric")
-    archiveClassifier.set(mcVersion)
+    archiveClassifier.set(fabricMcVersion)
 }
 
