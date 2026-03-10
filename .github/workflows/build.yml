@@ -1,0 +1,161 @@
+name: Build Plugin / Mod files
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  spigot:
+    name: "Spigot (${{ matrix.module }})"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - module: spigot
+            java: 21
+          - module: spigot-legacy
+            java: 21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :${{ matrix.module }}:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.module }}
+          path: ${{ matrix.module }}/build/libs/*.jar
+
+  fabric:
+    name: "Fabric (MC ${{ matrix.mc }})"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mc: "1.21.4"
+            yarn: "1.21.4+build.8"
+            fabric_api: "0.119.3+1.21.4"
+            loader: "0.16.10"
+          - mc: "1.21.3"
+            yarn: "1.21.3+build.2"
+            fabric_api: "0.114.0+1.21.3"
+            loader: "0.16.10"
+          - mc: "1.21.1"
+            yarn: "1.21.1+build.3"
+            fabric_api: "0.116.9+1.21.1"
+            loader: "0.16.10"
+          - mc: "1.21"
+            yarn: "1.21+build.9"
+            fabric_api: "0.101.2+1.21"
+            loader: "0.16.10"
+          - mc: "1.20.6"
+            yarn: "1.20.6+build.1"
+            fabric_api: "0.100.8+1.20.6"
+            loader: "0.16.10"
+          - mc: "1.20.4"
+            yarn: "1.20.4+build.3"
+            fabric_api: "0.97.3+1.20.4"
+            loader: "0.16.10"
+          - mc: "1.20.1"
+            yarn: "1.20.1+build.10"
+            fabric_api: "0.92.7+1.20.1"
+            loader: "0.16.10"
+          - mc: "1.19.4"
+            yarn: "1.19.4+build.2"
+            fabric_api: "0.87.2+1.19.4"
+            loader: "0.16.10"
+          - mc: "1.19.2"
+            yarn: "1.19.2+build.28"
+            fabric_api: "0.77.0+1.19.2"
+            loader: "0.16.10"
+          - mc: "1.18.2"
+            yarn: "1.18.2+build.4"
+            fabric_api: "0.77.0+1.18.2"
+            loader: "0.16.10"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: >
+          ./gradlew :fabric:build
+          -PmcVersion=${{ matrix.mc }}
+          -PyarnVersion="${{ matrix.yarn }}"
+          -PfabricApiVersion="${{ matrix.fabric_api }}"
+          -PfabricLoaderVersion=${{ matrix.loader }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-${{ matrix.mc }}
+          path: fabric/build/libs/topgg-fabric-*.jar
+
+  neoforge:
+    name: "NeoForge (MC ${{ matrix.mc }})"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mc: "1.21.4"
+            neoforge: "21.4.156"
+          - mc: "1.21.3"
+            neoforge: "21.3.95"
+          - mc: "1.21.1"
+            neoforge: "21.1.219"
+          - mc: "1.21"
+            neoforge: "21.0.167"
+          - mc: "1.20.6"
+            neoforge: "20.6.139"
+          - mc: "1.20.4"
+            neoforge: "20.4.251"
+          - mc: "1.20.2"
+            neoforge: "20.2.93"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: >
+          ./gradlew :neoforge:build
+          -PmcVersion=${{ matrix.mc }}
+          -PneoforgeVersion=${{ matrix.neoforge }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-${{ matrix.mc }}
+          path: neoforge/build/libs/topgg-neoforge-*.jar
+
+  sponge:
+    name: "Sponge (MC ${{ matrix.mc }})"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - mc: "1.21.4"
+            sponge_api: "14.0.0"
+          - mc: "1.21.1"
+            sponge_api: "12.0.0"
+          - mc: "1.20.6"
+            sponge_api: "11.0.0"
+          - mc: "1.19.4"
+            sponge_api: "10.0.0"
+          - mc: "1.18.2"
+            sponge_api: "9.0.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: >
+          ./gradlew :sponge:build
+          -PmcVersion=${{ matrix.mc }}
+          -PspongeApiVersion=${{ matrix.sponge_api }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sponge-${{ matrix.mc }}
+          path: sponge/build/libs/topgg-sponge-*.jar

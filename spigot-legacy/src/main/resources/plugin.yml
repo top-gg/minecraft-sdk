@@ -1,0 +1,14 @@
+name: ${name}
+version: ${version}
+main: gg.top.minecraft.spigot.legacy.TopggLegacyPlugin
+description: Top.gg server statistics and integration plugin
+authors:
+  - Topgg
+
+commands:
+  topgg:
+    description: View server statistics
+    usage: /topgg
+  topgglink:
+    description: Get the Top.gg vote link
+    usage: /topgglink
