@@ -10,6 +10,12 @@ kotlin {
 val forgeMcVersion: String by project
 val forgeVersion: String by project
 
+val mcMinor = forgeMcVersion.split(".")[1].toInt()
+val compatSourceSet = if (mcMinor >= 20) "compat-1.20" else "compat-pre1.20"
+sourceSets.main {
+    kotlin.srcDir("src/$compatSourceSet/kotlin")
+}
+
 minecraft {
     mappings("official", forgeMcVersion)
 
