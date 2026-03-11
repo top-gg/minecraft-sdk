@@ -6,7 +6,10 @@ import net.minecraft.server.MinecraftServer
 import java.nio.file.Path
 import java.util.logging.Logger
 
-class ForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapter {
+class ForgePlatformAdapter(
+    private val server: MinecraftServer,
+    private val mod: TopggForgeMod,
+) : PlatformAdapter {
 
     override val onlinePlayerCount: Int
         get() = server.playerCount
@@ -38,7 +41,9 @@ class ForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapte
         get() = Logger.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
-        ForgeCommandBridge.register(server, name, handler)
+        // Commands are pre-registered as stubs in RegisterCommandsEvent.
+        // Here we just wire up the handler so the stub can delegate to it.
+        mod.commandHandlers[name] = handler
     }
 
     override fun scheduleRepeating(task: () -> Unit, intervalTicks: Long) {
@@ -56,7 +61,5 @@ class ForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapte
         thread.start()
     }
 
-    override fun shutdown() {
-        // Daemon threads will stop on server shutdown
-    }
+    override fun shutdown() {}
 }
