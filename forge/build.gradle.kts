@@ -3,6 +3,10 @@ plugins {
     id("com.gradleup.shadow")
 }
 
+kotlin {
+    jvmToolchain(17)
+}
+
 val forgeMcVersion: String by project
 val forgeVersion: String by project
 

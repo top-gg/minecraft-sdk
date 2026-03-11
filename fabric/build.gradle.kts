@@ -2,6 +2,10 @@ plugins {
     id("fabric-loom")
 }
 
+kotlin {
+    jvmToolchain(17)
+}
+
 val fabricMcVersion: String by project
 val yarnVersion: String by project
 val fabricLoaderVersion: String by project
