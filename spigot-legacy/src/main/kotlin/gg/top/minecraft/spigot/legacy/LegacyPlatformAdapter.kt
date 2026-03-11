@@ -8,8 +8,9 @@ import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.nio.file.Path
-import java.util.logging.Logger
 
 class LegacyPlatformAdapter(private val plugin: TopggLegacyPlugin) : PlatformAdapter {
 
@@ -46,7 +47,7 @@ class LegacyPlatformAdapter(private val plugin: TopggLegacyPlugin) : PlatformAda
         get() = plugin.dataFolder.toPath()
 
     override val logger: Logger
-        get() = plugin.logger
+        get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
         plugin.getCommand(name)?.setExecutor(object : CommandExecutor {

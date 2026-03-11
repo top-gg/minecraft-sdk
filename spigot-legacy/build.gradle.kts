@@ -9,6 +9,7 @@ repositories {
 dependencies {
     implementation(project(":common"))
     compileOnly("com.destroystokyo.paper:paper-api:1.16.5-R0.1-SNAPSHOT")
+    compileOnly("org.slf4j:slf4j-api:1.7.36")
 }
 
 kotlin {

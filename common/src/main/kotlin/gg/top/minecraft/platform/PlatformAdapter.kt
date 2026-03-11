@@ -1,7 +1,7 @@
 package gg.top.minecraft.platform
 
+import org.slf4j.Logger
 import java.nio.file.Path
-import java.util.logging.Logger
 
 interface PlatformAdapter {
     val onlinePlayerCount: Int

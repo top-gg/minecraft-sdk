@@ -3,8 +3,9 @@ package gg.top.minecraft.neoforge
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import net.minecraft.server.MinecraftServer
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.nio.file.Path
-import java.util.logging.Logger
 
 class NeoForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapter {
 
@@ -34,7 +35,7 @@ class NeoForgePlatformAdapter(private val server: MinecraftServer) : PlatformAda
         get() = server.serverDirectory.resolve("config/topgg")
 
     override val logger: Logger
-        get() = Logger.getLogger("Topgg")
+        get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
         NeoForgeCommandBridge.register(server, name, handler)

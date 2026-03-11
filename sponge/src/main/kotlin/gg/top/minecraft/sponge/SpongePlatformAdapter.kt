@@ -6,9 +6,10 @@ import org.spongepowered.api.Server
 import org.spongepowered.api.Sponge
 import org.spongepowered.api.scheduler.Task
 import org.spongepowered.plugin.PluginContainer
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
-import java.util.logging.Logger
 
 class SpongePlatformAdapter(
     private val server: Server,
@@ -39,7 +40,7 @@ class SpongePlatformAdapter(
         get() = Sponge.configManager().pluginConfig(container).directory()
 
     override val logger: Logger
-        get() = Logger.getLogger("Topgg")
+        get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
         plugin.commandHandlers[name] = handler

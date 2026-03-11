@@ -3,9 +3,10 @@ package gg.top.minecraft.fabric
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import net.minecraft.server.MinecraftServer
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Path
-import java.util.logging.Logger
 
 class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapter {
 
@@ -36,7 +37,7 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
         get() = getRunDirectory().resolve("config").resolve("topgg")
 
     override val logger: Logger
-        get() = Logger.getLogger("Topgg")
+        get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
         FabricCommandBridge.register(server, name, handler)

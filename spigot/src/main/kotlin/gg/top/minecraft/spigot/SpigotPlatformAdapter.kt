@@ -4,8 +4,9 @@ import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import gg.top.minecraft.spigot.compat.TPSCompat
 import org.bukkit.Bukkit
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.nio.file.Path
-import java.util.logging.Logger
 
 class SpigotPlatformAdapter(private val plugin: TopggSpigotPlugin) : PlatformAdapter {
 
@@ -31,7 +32,7 @@ class SpigotPlatformAdapter(private val plugin: TopggSpigotPlugin) : PlatformAda
         get() = plugin.dataFolder.toPath()
 
     override val logger: Logger
-        get() = plugin.logger
+        get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
         plugin.getCommand(name)?.setExecutor(SpigotCommandBridge(handler))

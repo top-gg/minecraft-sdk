@@ -10,6 +10,6 @@ class TopggClient(private val config: PluginConfig, private val statsCollector: 
     private val jsonMediaType = "application/json".toMediaType()
 
     fun register() {
-        TODO()
+        // TODO: implement once we have the spec
     }
 }
