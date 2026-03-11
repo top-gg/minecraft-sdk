@@ -6,10 +6,13 @@ plugins {
 
 val modVersion: String by project
 val modName: String by project
+val buildSha: String? = findProperty("buildSha") as String?
+
+val fullVersion = if (buildSha != null) "$modVersion-dev.$buildSha" else modVersion
 
 allprojects {
     group = "gg.top.minecraft"
-    version = modVersion
+    version = fullVersion
 
     repositories {
         mavenCentral()

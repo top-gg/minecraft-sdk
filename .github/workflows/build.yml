@@ -8,8 +8,23 @@ env:
   MOD_VERSION: "1.0.0"
 
 jobs:
+  version:
+    name: "Compute version"
+    runs-on: ubuntu-latest
+    outputs:
+      suffix: ${{ steps.meta.outputs.suffix }}
+      sha: ${{ steps.meta.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: meta
+        run: |
+          SHA=$(git rev-parse --short=7 HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "suffix=-dev.$SHA" >> "$GITHUB_OUTPUT"
+
   spigot:
     name: "Spigot (${{ matrix.module }})"
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -27,14 +42,15 @@ jobs:
           java-version: ${{ matrix.java }}
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :${{ matrix.module }}:build
+      - run: ./gradlew :${{ matrix.module }}:build -PbuildSha=${{ needs.version.outputs.sha }}
       - uses: actions/upload-artifact@v7
         with:
-          name: Topgg-${{ matrix.artifact }}-${{ env.MOD_VERSION }}.jar
+          name: Topgg-${{ matrix.artifact }}-${{ env.MOD_VERSION }}${{ needs.version.outputs.suffix }}.jar
           path: ${{ matrix.module }}/build/libs/Topgg-*.jar
 
   fabric:
     name: "Fabric (MC ${{ matrix.mc }})"
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -88,17 +104,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :fabric:build
+          -PbuildSha=${{ needs.version.outputs.sha }}
           -PfabricMcVersion=${{ matrix.mc }}
           -PyarnVersion="${{ matrix.yarn }}"
           -PfabricApiVersion="${{ matrix.fabric_api }}"
           -PfabricLoaderVersion=${{ matrix.loader }}
       - uses: actions/upload-artifact@v7
         with:
-          name: Topgg-Fabric-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          name: Topgg-Fabric-${{ env.MOD_VERSION }}${{ needs.version.outputs.suffix }}+mc${{ matrix.mc }}.jar
           path: fabric/build/libs/Topgg-Fabric-*.jar
 
   neoforge:
     name: "NeoForge (MC ${{ matrix.mc }})"
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -120,15 +138,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :neoforge:build
+          -PbuildSha=${{ needs.version.outputs.sha }}
           -PmcVersion=${{ matrix.mc }}
           -PneoforgeVersion=${{ matrix.neoforge }}
       - uses: actions/upload-artifact@v7
         with:
-          name: Topgg-NeoForge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          name: Topgg-NeoForge-${{ env.MOD_VERSION }}${{ needs.version.outputs.suffix }}+mc${{ matrix.mc }}.jar
           path: neoforge/build/libs/Topgg-NeoForge-*.jar
 
   forge:
     name: "Forge (MC ${{ matrix.mc }})"
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -148,15 +168,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :forge:build
+          -PbuildSha=${{ needs.version.outputs.sha }}
           -PforgeMcVersion=${{ matrix.mc }}
           -PforgeVersion=${{ matrix.forge }}
       - uses: actions/upload-artifact@v7
         with:
-          name: Topgg-Forge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          name: Topgg-Forge-${{ env.MOD_VERSION }}${{ needs.version.outputs.suffix }}+mc${{ matrix.mc }}.jar
           path: forge/build/libs/Topgg-Forge-*.jar
 
   sponge:
     name: "Sponge (MC ${{ matrix.mc }})"
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -180,9 +202,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: >
           ./gradlew :sponge:build
+          -PbuildSha=${{ needs.version.outputs.sha }}
           -PmcVersion=${{ matrix.mc }}
           -PspongeApiVersion=${{ matrix.sponge_api }}
       - uses: actions/upload-artifact@v7
         with:
-          name: Topgg-Sponge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          name: Topgg-Sponge-${{ env.MOD_VERSION }}${{ needs.version.outputs.suffix }}+mc${{ matrix.mc }}.jar
           path: sponge/build/libs/Topgg-Sponge-*.jar
