@@ -36,8 +36,16 @@ tasks.shadowJar {
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")
     relocate("okio", "gg.top.minecraft.libs.okio")
     relocate("com.google.gson", "gg.top.minecraft.libs.gson")
-    // Depend on reobfJar so the jar is reobfuscated before we shadow it
-    dependsOn("reobfJar")
+    // Remove the intermediate jar so only the shadow jar remains in libs
+    doLast {
+        val intermediateJar = tasks.jar.get().archiveFile.get().asFile
+        if (intermediateJar.exists()) intermediateJar.delete()
+    }
+}
+
+// Reobfuscate the shadow jar (not the regular jar) so SRG names are correct at runtime
+reobf {
+    create("shadowJar")
 }
 
 tasks.build {
