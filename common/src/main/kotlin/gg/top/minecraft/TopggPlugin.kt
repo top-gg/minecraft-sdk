@@ -4,8 +4,8 @@ import gg.top.minecraft.command.StatsCommand
 import gg.top.minecraft.config.ConfigService
 import gg.top.minecraft.http.HttpServer
 import gg.top.minecraft.platform.PlatformAdapter
-import gg.top.minecraft.serverlist.TopggClient
 import gg.top.minecraft.stats.StatCollector
+import gg.top.minecraft.topgg.TopggClient
 
 class TopggPlugin(private val platform: PlatformAdapter) {
 

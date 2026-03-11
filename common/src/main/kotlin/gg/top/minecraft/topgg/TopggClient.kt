@@ -1,4 +1,4 @@
-package gg.top.minecraft.serverlist
+package gg.top.minecraft.topgg
 
 import gg.top.minecraft.api.models.config.PluginConfig
 import gg.top.minecraft.stats.StatCollector
