@@ -26,32 +26,26 @@ object FabricCommandBridge {
     }
 
     private fun sendFeedbackCompat(source: ServerCommandSource, msg: String) {
-        val text = createText(msg)
-        // Try Supplier<Text> overload (1.19.3+), fall back to Text overload (older)
-        try {
-            val method = source.javaClass.getMethod("sendFeedback", java.util.function.Supplier::class.java, Boolean::class.java)
-            method.invoke(source, java.util.function.Supplier { text }, false)
-        } catch (_: NoSuchMethodException) {
-            try {
-                val method = source.javaClass.getMethod("sendFeedback", Text::class.java, Boolean::class.java)
-                method.invoke(source, text, false)
-            } catch (_: Exception) {
-                // Last resort
-            }
-        }
-    }
+        val text = Text.of(msg)
+        val methods = source.javaClass.methods
 
-    private fun createText(msg: String): Text {
-        return try {
-            Text::class.java.getMethod("literal", String::class.java).invoke(null, msg) as Text
-        } catch (_: Exception) {
-            try {
-                Class.forName("net.minecraft.text.LiteralText")
-                    .getConstructor(String::class.java)
-                    .newInstance(msg) as Text
-            } catch (_: Exception) {
-                Text.of(msg)
-            }
+        // 1.20+: sendFeedback(Supplier<Text>, boolean)
+        val supplierMethod = methods.find {
+            it.parameterCount == 2 &&
+                it.parameterTypes[0] == java.util.function.Supplier::class.java &&
+                it.parameterTypes[1] == Boolean::class.javaPrimitiveType
         }
+        if (supplierMethod != null) {
+            supplierMethod.invoke(source, java.util.function.Supplier { text }, false)
+            return
+        }
+
+        // 1.19 and older: sendFeedback(Text, boolean)
+        val textMethod = methods.find {
+            it.parameterCount == 2 &&
+                Text::class.java.isAssignableFrom(it.parameterTypes[0]) &&
+                it.parameterTypes[1] == Boolean::class.javaPrimitiveType
+        }
+        textMethod?.invoke(source, text, false)
     }
 }
