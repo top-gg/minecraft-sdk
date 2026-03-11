@@ -27,6 +27,7 @@ configurations.implementation.get().extendsFrom(shade)
 dependencies {
     minecraft("net.minecraftforge:forge:$forgeMcVersion-$forgeVersion")
     shade(project(":common"))
+    shade(project(":api"))
     shade(kotlin("stdlib"))
 }
 

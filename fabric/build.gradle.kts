@@ -23,6 +23,7 @@ dependencies {
 
     implementation(project(":common"))
     include(project(":common"))
+    include(project(":api"))
 
     // Bundle transitive dependencies from common
     include("com.squareup.okhttp3:okhttp:4.12.0")

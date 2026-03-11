@@ -35,6 +35,7 @@ neoForge {
 
 dependencies {
     shade(project(":common"))
+    shade(project(":api"))
     shade(kotlin("stdlib"))
 }
 
