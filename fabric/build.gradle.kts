@@ -35,7 +35,6 @@ tasks.jar {
 }
 
 tasks.remapJar {
-    archiveBaseName.set("topgg-fabric")
-    archiveClassifier.set(fabricMcVersion)
+    archiveFileName.set("Topgg-Fabric-${project.version}+mc${fabricMcVersion}.jar")
 }
 

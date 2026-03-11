@@ -40,8 +40,7 @@ dependencies {
 
 tasks.shadowJar {
     configurations = listOf(shade)
-    archiveBaseName.set("topgg-neoforge")
-    archiveClassifier.set(mcVersion)
+    archiveFileName.set("Topgg-NeoForge-${project.version}+mc${mcVersion}.jar")
     relocate("kotlin", "gg.top.minecraft.libs.kotlin")
     relocate("kotlinx", "gg.top.minecraft.libs.kotlinx")
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")

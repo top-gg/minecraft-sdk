@@ -30,8 +30,7 @@ dependencies {
 // Then shadowJar bundles the reobfed jar with shaded deps.
 tasks.shadowJar {
     configurations = listOf(shade)
-    archiveBaseName.set("topgg-forge")
-    archiveClassifier.set(forgeMcVersion)
+    archiveFileName.set("Topgg-Forge-${project.version}+mc${forgeMcVersion}.jar")
     relocate("kotlin", "gg.top.minecraft.libs.kotlin")
     relocate("kotlinx", "gg.top.minecraft.libs.kotlinx")
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")

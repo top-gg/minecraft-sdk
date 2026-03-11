@@ -18,8 +18,7 @@ dependencies {
 tasks.shadowJar {
     relocate("kotlin", "gg.top.minecraft.libs.kotlin")
     relocate("kotlinx", "gg.top.minecraft.libs.kotlinx")
-    archiveBaseName.set("topgg-spigot")
-    archiveClassifier.set("")
+    archiveFileName.set("Topgg-Spigot-${project.version}.jar")
 }
 
 tasks.jar {

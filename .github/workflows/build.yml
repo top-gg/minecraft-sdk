@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
 
+env:
+  MOD_VERSION: "1.0.0"
+
 jobs:
   spigot:
     name: "Spigot (${{ matrix.module }})"
@@ -12,8 +15,10 @@ jobs:
       matrix:
         include:
           - module: spigot
+            artifact: Spigot
             java: 21
           - module: spigot-legacy
+            artifact: Spigot-Legacy
             java: 21
     steps:
       - uses: actions/checkout@v6
@@ -25,8 +30,8 @@ jobs:
       - run: ./gradlew :${{ matrix.module }}:build
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.module }}
-          path: ${{ matrix.module }}/build/libs/*.jar
+          name: Topgg-${{ matrix.artifact }}-${{ env.MOD_VERSION }}.jar
+          path: ${{ matrix.module }}/build/libs/Topgg-*.jar
 
   fabric:
     name: "Fabric (MC ${{ matrix.mc }})"
@@ -89,8 +94,8 @@ jobs:
           -PfabricLoaderVersion=${{ matrix.loader }}
       - uses: actions/upload-artifact@v7
         with:
-          name: fabric-${{ matrix.mc }}
-          path: fabric/build/libs/topgg-fabric-*.jar
+          name: Topgg-Fabric-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          path: fabric/build/libs/Topgg-Fabric-*.jar
 
   neoforge:
     name: "NeoForge (MC ${{ matrix.mc }})"
@@ -119,8 +124,8 @@ jobs:
           -PneoforgeVersion=${{ matrix.neoforge }}
       - uses: actions/upload-artifact@v7
         with:
-          name: neoforge-${{ matrix.mc }}
-          path: neoforge/build/libs/topgg-neoforge-*.jar
+          name: Topgg-NeoForge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          path: neoforge/build/libs/Topgg-NeoForge-*.jar
 
   forge:
     name: "Forge (MC ${{ matrix.mc }})"
@@ -147,8 +152,8 @@ jobs:
           -PforgeVersion=${{ matrix.forge }}
       - uses: actions/upload-artifact@v7
         with:
-          name: forge-${{ matrix.mc }}
-          path: forge/build/libs/topgg-forge-*.jar
+          name: Topgg-Forge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          path: forge/build/libs/Topgg-Forge-*.jar
 
   sponge:
     name: "Sponge (MC ${{ matrix.mc }})"
@@ -179,5 +184,5 @@ jobs:
           -PspongeApiVersion=${{ matrix.sponge_api }}
       - uses: actions/upload-artifact@v7
         with:
-          name: sponge-${{ matrix.mc }}
-          path: sponge/build/libs/topgg-sponge-*.jar
+          name: Topgg-Sponge-${{ env.MOD_VERSION }}+mc${{ matrix.mc }}.jar
+          path: sponge/build/libs/Topgg-Sponge-*.jar

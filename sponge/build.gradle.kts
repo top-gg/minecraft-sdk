@@ -44,8 +44,7 @@ tasks.shadowJar {
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")
     relocate("okio", "gg.top.minecraft.libs.okio")
     relocate("com.google.gson", "gg.top.minecraft.libs.gson")
-    archiveBaseName.set("topgg-sponge")
-    archiveClassifier.set(mcVersion)
+    archiveFileName.set("Topgg-Sponge-${project.version}+mc${mcVersion}.jar")
 }
 
 tasks.jar {
