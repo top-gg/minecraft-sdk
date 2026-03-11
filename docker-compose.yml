@@ -53,6 +53,20 @@ services:
       - ./docker_data/docker_minecraft_fabric:/data
       - ./fabric/build/libs:/mods
 
+  forge:
+    image: itzg/minecraft-server:latest
+    tty: true
+    stdin_open: true
+    ports:
+      - "25570:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "FORGE"
+      VERSION: "1.20.1"
+    volumes:
+      - ./docker_data/docker_minecraft_forge:/data
+      - ./forge/build/libs:/mods
+
   sponge:
     image: itzg/minecraft-server:latest
     tty: true
