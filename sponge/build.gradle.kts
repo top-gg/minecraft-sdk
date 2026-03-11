@@ -4,7 +4,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 val mcVersion: String by project
@@ -44,6 +44,7 @@ tasks.shadowJar {
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")
     relocate("okio", "gg.top.minecraft.libs.okio")
     relocate("com.google.gson", "gg.top.minecraft.libs.gson")
+    relocate("com.moandjiezana.toml", "gg.top.minecraft.libs.toml")
     archiveFileName.set("Topgg-Sponge-${project.version}+mc${mcVersion}.jar")
 }
 

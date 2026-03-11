@@ -1,0 +1,16 @@
+# Top.gg Plugin Configuration
+# For more information, visit https://top.gg
+
+[api]
+# Your Top.gg API token
+apiToken = ""
+# API base URL (do not change unless instructed)
+baseUrl = "https://top.gg/api"
+
+[http]
+# Port for the built-in HTTP stats server
+port = 8080
+
+[reporting]
+# How often to report stats (in ticks, 1200 = 60 seconds)
+intervalTicks = 1200

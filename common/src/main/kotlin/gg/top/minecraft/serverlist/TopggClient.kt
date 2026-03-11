@@ -1,6 +1,6 @@
 package gg.top.minecraft.serverlist
 
-import gg.top.minecraft.config.PluginConfig
+import gg.top.minecraft.api.models.config.PluginConfig
 import gg.top.minecraft.stats.StatCollector
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient

@@ -30,6 +30,7 @@ dependencies {
     include("com.squareup.okio:okio:3.6.0")
     include("com.squareup.okio:okio-jvm:3.6.0")
     include("com.google.code.gson:gson:2.11.0")
+    include("com.moandjiezana.toml:toml4j:0.7.2")
 
     // Bundle Kotlin stdlib into the jar
     include(kotlin("stdlib"))

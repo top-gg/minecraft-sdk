@@ -41,6 +41,7 @@ tasks.shadowJar {
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")
     relocate("okio", "gg.top.minecraft.libs.okio")
     relocate("com.google.gson", "gg.top.minecraft.libs.gson")
+    relocate("com.moandjiezana.toml", "gg.top.minecraft.libs.toml")
     // Remove the intermediate jar so only the shadow jar remains in libs
     doLast {
         val intermediateJar = tasks.jar.get().archiveFile.get().asFile

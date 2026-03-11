@@ -47,6 +47,7 @@ tasks.shadowJar {
     relocate("okhttp3", "gg.top.minecraft.libs.okhttp3")
     relocate("okio", "gg.top.minecraft.libs.okio")
     relocate("com.google.gson", "gg.top.minecraft.libs.gson")
+    relocate("com.moandjiezana.toml", "gg.top.minecraft.libs.toml")
 }
 
 tasks.jar {
