@@ -21,8 +21,10 @@ class TopggPlugin(private val platform: PlatformAdapter) {
         topggClient = TopggClient(config, statCollector)
         httpServer = HttpServer(config)
 
-        httpServer.start()
-        platform.logger.info("HTTP server started on port ${config.http.port}")
+        if (config.http.enabled) {
+            httpServer.start()
+            platform.logger.info("HTTP server started on port ${config.http.port}")
+        }
 
         // Schedule periodic stat reporting
         platform.scheduleRepeating(topggClient::register, config.reporting.intervalTicks)

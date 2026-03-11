@@ -8,6 +8,8 @@ apiToken = ""
 baseUrl = "https://top.gg/api"
 
 [http]
+# If the http server should be enabled for receiving webhook events
+enabled = true
 # Port for the built-in HTTP stats server
 port = 8080
 

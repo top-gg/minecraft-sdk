@@ -11,6 +11,7 @@ class PluginConfig {
     }
 
     class HttpConfig {
+        var enabled: Boolean = true
         var port: Int = 8080
     }
 
