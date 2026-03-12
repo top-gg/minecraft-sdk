@@ -1,5 +1,6 @@
 package gg.top.minecraft.spigot
 
+import gg.top.minecraft.api.models.ServerMetrics
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import gg.top.minecraft.spigot.compat.TPSCompat
@@ -10,17 +11,21 @@ import java.nio.file.Path
 
 class SpigotPlatformAdapter(private val plugin: TopggSpigotPlugin) : PlatformAdapter {
 
-    override val onlinePlayerCount: Int
-        get() = Bukkit.getOnlinePlayers().size
+    private val startTime = System.currentTimeMillis()
 
-    override val maxPlayerCount: Int
-        get() = Bukkit.getMaxPlayers()
-
-    override val tps: Double
-        get() = TPSCompat.getTps()
-
-    override val motd: String
-        get() = Bukkit.getMotd()
+    override val metrics: ServerMetrics
+        get() {
+            val tps = TPSCompat.getTps()
+            val mspt = if (tps > 0) (1000.0 / tps).toLong() else 50L
+            return ServerMetrics(
+                onlinePlayers = Bukkit.getOnlinePlayers().size,
+                maxPlayers = Bukkit.getMaxPlayers(),
+                uptime = System.currentTimeMillis() - startTime,
+                tps = tps.toLong(),
+                mspt = mspt,
+                currentWorldSize = Bukkit.getWorlds().sumOf { it.loadedChunks.size.toLong() },
+            )
+        }
 
     override val serverVersion: String
         get() = Bukkit.getVersion()

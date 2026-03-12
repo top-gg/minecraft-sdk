@@ -1,5 +1,6 @@
 package gg.top.minecraft.forge
 
+import gg.top.minecraft.api.models.ServerMetrics
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import net.minecraft.server.MinecraftServer
@@ -12,22 +13,22 @@ class ForgePlatformAdapter(
     private val mod: TopggForgeMod,
 ) : PlatformAdapter {
 
-    override val onlinePlayerCount: Int
-        get() = server.playerCount
+    private val startTime = System.currentTimeMillis()
 
-    override val maxPlayerCount: Int
-        get() = server.maxPlayers
-
-    override val tps: Double
+    override val metrics: ServerMetrics
         get() {
             val tickTimes = server.tickTimes
-            if (tickTimes.isEmpty()) return 20.0
-            val mspt = tickTimes.average() / 1_000_000.0
-            return if (mspt > 0) (1000.0 / mspt).coerceAtMost(20.0) else 20.0
+            val mspt = if (tickTimes.isNotEmpty()) (tickTimes.average() / 1_000_000.0).toLong() else 50L
+            val tps = if (mspt > 0) (1000L / mspt).coerceAtMost(20L) else 20L
+            return ServerMetrics(
+                onlinePlayers = server.playerCount,
+                maxPlayers = server.maxPlayers,
+                uptime = System.currentTimeMillis() - startTime,
+                tps = tps,
+                mspt = mspt,
+                currentWorldSize = 0,
+            )
         }
-
-    override val motd: String
-        get() = server.motd
 
     override val serverVersion: String
         get() = server.serverVersion
@@ -42,8 +43,6 @@ class ForgePlatformAdapter(
         get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
-        // Commands are pre-registered as stubs in RegisterCommandsEvent.
-        // Here we just wire up the handler so the stub can delegate to it.
         mod.commandHandlers[name] = handler
     }
 

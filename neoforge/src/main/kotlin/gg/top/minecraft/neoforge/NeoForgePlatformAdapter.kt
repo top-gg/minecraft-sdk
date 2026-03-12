@@ -1,5 +1,6 @@
 package gg.top.minecraft.neoforge
 
+import gg.top.minecraft.api.models.ServerMetrics
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import net.minecraft.server.MinecraftServer
@@ -9,21 +10,29 @@ import java.nio.file.Path
 
 class NeoForgePlatformAdapter(private val server: MinecraftServer) : PlatformAdapter {
 
-    override val onlinePlayerCount: Int
-        get() = server.playerCount
+    private val startTime = System.currentTimeMillis()
 
-    override val maxPlayerCount: Int
-        get() = server.maxPlayers
-
-    override val tps: Double
+    override val metrics: ServerMetrics
         get() {
-            val tickTimes = server.getTickTime(server.overworld().dimension()) ?: return 20.0
-            val mspt = tickTimes.average() / 1_000_000.0
-            return if (mspt > 0) (1000.0 / mspt).coerceAtMost(20.0) else 20.0
+            val tickTimes = server.getTickTime(server.overworld().dimension()) ?: return ServerMetrics(
+                onlinePlayers = server.playerCount,
+                maxPlayers = server.maxPlayers,
+                uptime = System.currentTimeMillis() - startTime,
+                tps = 20,
+                mspt = 50,
+                currentWorldSize = 0,
+            )
+            val mspt = (tickTimes.average() / 1_000_000.0).toLong()
+            val tps = if (mspt > 0) (1000L / mspt).coerceAtMost(20L) else 20L
+            return ServerMetrics(
+                onlinePlayers = server.playerCount,
+                maxPlayers = server.maxPlayers,
+                uptime = System.currentTimeMillis() - startTime,
+                tps = tps,
+                mspt = mspt,
+                currentWorldSize = 0,
+            )
         }
-
-    override val motd: String
-        get() = server.motd
 
     override val serverVersion: String
         get() = server.serverVersion
@@ -56,7 +65,5 @@ class NeoForgePlatformAdapter(private val server: MinecraftServer) : PlatformAda
         thread.start()
     }
 
-    override fun shutdown() {
-        // Daemon threads will stop on server shutdown
-    }
+    override fun shutdown() {}
 }

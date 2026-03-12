@@ -1,5 +1,6 @@
 package gg.top.minecraft.sponge
 
+import gg.top.minecraft.api.models.ServerMetrics
 import gg.top.minecraft.platform.CommandHandler
 import gg.top.minecraft.platform.PlatformAdapter
 import org.spongepowered.api.Server
@@ -17,18 +18,21 @@ class SpongePlatformAdapter(
     private val plugin: TopggSpongePlugin,
 ) : PlatformAdapter {
 
-    override val onlinePlayerCount: Int
-        get() = server.onlinePlayers().size
+    private val startTime = System.currentTimeMillis()
 
-    override val maxPlayerCount: Int
-        get() = server.maxPlayers()
-
-    override val tps: Double
-        get() = server.ticksPerSecond()
-
-    override val motd: String
-        get() = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-            .plainText().serialize(server.motd())
+    override val metrics: ServerMetrics
+        get() {
+            val tps = server.ticksPerSecond()
+            val mspt = if (tps > 0) (1000.0 / tps).toLong() else 50L
+            return ServerMetrics(
+                onlinePlayers = server.onlinePlayers().size,
+                maxPlayers = server.maxPlayers(),
+                uptime = System.currentTimeMillis() - startTime,
+                tps = tps.toLong(),
+                mspt = mspt,
+                currentWorldSize = 0,
+            )
+        }
 
     override val serverVersion: String
         get() = Sponge.platform().minecraftVersion().name()
@@ -55,7 +59,5 @@ class SpongePlatformAdapter(
         Sponge.asyncScheduler().submit(spongeTask)
     }
 
-    override fun shutdown() {
-        // Sponge cleans up plugin tasks on disable
-    }
+    override fun shutdown() {}
 }

@@ -1,20 +1,37 @@
 package gg.top.minecraft.command
 
+import gg.top.minecraft.Text
 import gg.top.minecraft.platform.CommandContext
 import gg.top.minecraft.platform.CommandHandler
-import gg.top.minecraft.stats.StatCollector
+import gg.top.minecraft.platform.PlatformAdapter
 
-class StatsCommand(private val collector: StatCollector) : CommandHandler {
+class StatsCommand(private val platformAdapter: PlatformAdapter) : CommandHandler {
 
     override fun execute(context: CommandContext): Boolean {
-        val stats = collector.collect()
+        val metrics = platformAdapter.metrics
+        val uptimeFormatted = formatUptime(metrics.uptime)
 
-        context.sendMessage("§6§l[Top.gg] §fServer Statistics:")
-        context.sendMessage("§7Players: §f${stats.onlinePlayers}/${stats.maxPlayers}")
-        context.sendMessage("§7TPS: §f${"%.2f".format(stats.tps)}")
-        context.sendMessage("§7Version: §f${stats.serverVersion}")
-        context.sendMessage("§7Platform: §f${stats.platform}")
+        context.sendMessage(buildString {
+            appendLine(Text.success("Server Metrics"))
+            appendLine(Text.label("Players", "${metrics.onlinePlayers}/${metrics.maxPlayers}"))
+            appendLine(Text.label("TPS", metrics.tps.toString()))
+            appendLine(Text.label("MSPT", "${metrics.mspt}ms"))
+            appendLine(Text.label("Uptime", uptimeFormatted))
+            append(Text.label("World Size", "${metrics.currentWorldSize} chunks"))
+        })
 
         return true
+    }
+
+    private fun formatUptime(ms: Long): String {
+        val seconds = ms / 1000
+        val days = seconds / 86400
+        val hours = (seconds % 86400) / 3600
+        val minutes = (seconds % 3600) / 60
+        return buildString {
+            if (days > 0) append("${days}d ")
+            if (hours > 0) append("${hours}h ")
+            append("${minutes}m")
+        }
     }
 }

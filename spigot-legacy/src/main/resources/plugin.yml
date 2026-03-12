@@ -7,8 +7,5 @@ authors:
 
 commands:
   topgg:
-    description: View server statistics
-    usage: /topgg
-  topgglink:
-    description: Get the Top.gg vote link
-    usage: /topgglink
+    description: Top.gg plugin commands
+    usage: /topgg [stats|info]
