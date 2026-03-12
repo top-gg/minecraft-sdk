@@ -13,6 +13,11 @@ on:
       - sponge/**
       - api/**
       - .github/workflows/build.yml
+      - settings.gradle.kts
+      - build.gradle.kts
+      - gradle.properties
+      - gradlew
+      - gradlew.bat
 
 env:
   MOD_VERSION: "1.0.0"
