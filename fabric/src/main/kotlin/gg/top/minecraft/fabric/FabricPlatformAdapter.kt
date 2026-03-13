@@ -24,7 +24,7 @@ class FabricPlatformAdapter(private val server: MinecraftServer) : PlatformAdapt
                 uptime = System.currentTimeMillis() - startTime,
                 tps = tps,
                 mspt = mspt,
-                currentWorldSize = 0,
+                currentWorldSize = server.worlds.sumOf { it.chunkManager.loadedChunkCount.toLong() },
             )
         }
 

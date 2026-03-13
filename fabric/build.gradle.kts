@@ -11,12 +11,6 @@ val yarnVersion: String by project
 val fabricLoaderVersion: String by project
 val fabricApiVersion: String by project
 
-val mcMinor = fabricMcVersion.split("[.\\-]".toRegex())[1].toInt()
-val compatSourceSet = if (mcMinor >= 20) "compat-1.20" else "compat-pre1.20"
-sourceSets.main {
-    kotlin.srcDir("src/$compatSourceSet/kotlin")
-}
-
 repositories {
     maven("https://maven.fabricmc.net/")
 }
