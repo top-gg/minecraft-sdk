@@ -41,14 +41,23 @@ class LegacyPlatformAdapter(private val plugin: TopggLegacyPlugin) : PlatformAda
         get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
-        plugin.getCommand(name)?.setExecutor { sender, _, _, args ->
-            val context = CommandContext(
-                senderName = sender.name,
-                args = args.toList(),
-                isPlayer = sender is Player,
-                sendMessage = { sender.sendMessage(it) },
-            )
-            handler.execute(context)
+        plugin.getCommand(name)?.let { cmd ->
+            cmd.setExecutor { sender, _, _, args ->
+                val context = CommandContext(
+                    senderName = sender.name,
+                    args = args.toList(),
+                    isPlayer = sender is Player,
+                    sendMessage = { sender.sendMessage(it) },
+                )
+                handler.execute(context)
+            }
+            cmd.setTabCompleter { _, _, _, args ->
+                if (args.size == 1) {
+                    handler.subcommands.filter { it.startsWith(args[0], ignoreCase = true) }
+                } else {
+                    emptyList()
+                }
+            }
         }
     }
 

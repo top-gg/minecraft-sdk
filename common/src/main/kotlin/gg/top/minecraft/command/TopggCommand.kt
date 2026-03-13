@@ -7,15 +7,21 @@ import gg.top.minecraft.platform.PlatformAdapter
 
 class TopggCommand(platform: PlatformAdapter) : CommandHandler {
 
-    private val subcommands = mapOf(
+    companion object {
+        val SUBCOMMAND_NAMES = listOf("stats", "info")
+    }
+
+    private val subcommandHandlers = mapOf(
         "stats" to StatsCommand(platform),
         "info" to InfoCommand(platform),
     )
 
+    override val subcommands: List<String> = SUBCOMMAND_NAMES
+
     override fun execute(context: CommandContext): Boolean {
         val sub = context.args.firstOrNull()
         if (sub != null) {
-            val handler = subcommands[sub]
+            val handler = subcommandHandlers[sub]
             if (handler != null) {
                 return handler.execute(context.copy(args = context.args.drop(1)))
             }
@@ -24,6 +30,6 @@ class TopggCommand(platform: PlatformAdapter) : CommandHandler {
         }
 
         // Default: show info
-        return subcommands["info"]!!.execute(context)
+        return subcommandHandlers["info"]!!.execute(context)
     }
 }

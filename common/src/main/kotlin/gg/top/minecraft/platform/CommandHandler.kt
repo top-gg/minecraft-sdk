@@ -1,6 +1,7 @@
 package gg.top.minecraft.platform
 
 interface CommandHandler {
+    val subcommands: List<String> get() = emptyList()
     fun execute(context: CommandContext): Boolean
 }
 

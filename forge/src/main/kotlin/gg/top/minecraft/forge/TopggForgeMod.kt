@@ -1,10 +1,10 @@
 package gg.top.minecraft.forge
 
 import gg.top.minecraft.TopggPlugin
+import gg.top.minecraft.command.TopggCommand
 import gg.top.minecraft.platform.CommandContext
 import gg.top.minecraft.platform.CommandHandler
 import net.minecraft.commands.Commands
-import net.minecraft.commands.arguments.MessageArgument
 import net.minecraft.server.level.ServerPlayer
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.RegisterCommandsEvent
@@ -26,17 +26,16 @@ class TopggForgeMod {
     @SubscribeEvent
     fun onRegisterCommands(event: RegisterCommandsEvent) {
         val name = TopggPlugin.COMMAND_NAME
-        event.dispatcher.register(
-            Commands.literal(name)
-                .executes { ctx -> executeCommand(ctx.source, name, emptyList()) }
-                .then(
-                    Commands.argument("args", MessageArgument.message())
-                        .executes { ctx ->
-                            val args = MessageArgument.getMessage(ctx, "args").string.split(" ")
-                            executeCommand(ctx.source, name, args)
-                        }
-                )
-        )
+        val root = Commands.literal(name)
+            .executes { ctx -> executeCommand(ctx.source, name, emptyList()) }
+
+        for (sub in TopggCommand.SUBCOMMAND_NAMES) {
+            root.then(
+                Commands.literal(sub).executes { ctx -> executeCommand(ctx.source, name, listOf(sub)) }
+            )
+        }
+
+        event.dispatcher.register(root)
     }
 
     private fun executeCommand(

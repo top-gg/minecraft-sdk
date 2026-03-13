@@ -40,7 +40,11 @@ class SpigotPlatformAdapter(private val plugin: TopggSpigotPlugin) : PlatformAda
         get() = LoggerFactory.getLogger("Topgg")
 
     override fun registerCommand(name: String, handler: CommandHandler) {
-        plugin.getCommand(name)?.setExecutor(SpigotCommandBridge(handler))
+        val bridge = SpigotCommandBridge(handler)
+        plugin.getCommand(name)?.let {
+            it.setExecutor(bridge)
+            it.tabCompleter = bridge
+        }
     }
 
     override fun scheduleRepeating(task: () -> Unit, intervalTicks: Long) {
