@@ -49,6 +49,7 @@ services:
     environment:
       EULA: "TRUE"
       TYPE: "FABRIC"
+      VERSION: "1.21.11"
     volumes:
       - ./docker_data/docker_minecraft_fabric:/data
       - ./fabric/build/libs:/mods
