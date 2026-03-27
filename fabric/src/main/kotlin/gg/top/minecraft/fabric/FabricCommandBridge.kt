@@ -1,11 +1,11 @@
 package gg.top.minecraft.fabric
 
+import gg.top.minecraft.fabric.compat.FabricCompatImpl
 import gg.top.minecraft.platform.CommandContext
 import gg.top.minecraft.platform.CommandHandler
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.command.CommandManager.literal
 import net.minecraft.server.command.ServerCommandSource
-import net.minecraft.text.Text
 
 object FabricCommandBridge {
 
@@ -28,7 +28,7 @@ object FabricCommandBridge {
             senderName = source.name,
             args = args,
             isPlayer = source.player != null,
-            sendMessage = { msg -> source.sendFeedback({ Text.of(msg) }, false) },
+            sendMessage = { msg -> FabricCompatImpl.sendFeedback(source, msg) },
         )
         return if (handler.execute(context)) 1 else 0
     }
