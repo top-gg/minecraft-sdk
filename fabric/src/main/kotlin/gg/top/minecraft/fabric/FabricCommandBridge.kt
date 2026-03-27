@@ -28,7 +28,7 @@ object FabricCommandBridge {
             senderName = source.name,
             args = args,
             isPlayer = source.player != null,
-            sendMessage = { msg -> source.sendMessage(Text.of(msg)) },
+            sendMessage = { msg -> source.sendFeedback({ Text.of(msg) }, false) },
         )
         return if (handler.execute(context)) 1 else 0
     }
