@@ -1,0 +1,27 @@
+{
+  "loader": {
+    "name": "java_plain",
+    "version": "1.0"
+  },
+  "license": "MIT",
+  "plugins": [
+    {
+      "id": "topgg",
+      "name": "${name}",
+      "version": "${version}",
+      "entrypoint": "gg.top.minecraft.sponge.TopggSponge",
+      "description": "Links this server to top.gg and reports its metrics.",
+      "links": {
+        "homepage": "https://top.gg"
+      },
+      "dependencies": [
+        {
+          "id": "spongeapi",
+          "version": "@spongeApiVersion@",
+          "load-order": "after",
+          "optional": false
+        }
+      ]
+    }
+  ]
+}
