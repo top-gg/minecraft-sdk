@@ -1,0 +1,30 @@
+# Driven by smoke.sh: TARGET names targets/<TARGET>.env, which also supplies IMAGE_TAG via --env-file.
+services:
+  mock:
+    image: python:3.13-alpine
+    init: true
+    command: ["python", "-u", "/mock/server.py"]
+    volumes:
+      - ./mock-topgg:/mock:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/__requests"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 1s
+
+  server:
+    image: itzg/minecraft-server:${IMAGE_TAG}
+    env_file: targets/${TARGET}.env
+    environment:
+      EULA: "TRUE"
+      ONLINE_MODE: "FALSE"
+      MEMORY: 1536M
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+    volumes:
+      - ./run/${TARGET}/data:/data
+    stop_grace_period: 1m
+    depends_on:
+      mock:
+        condition: service_healthy
