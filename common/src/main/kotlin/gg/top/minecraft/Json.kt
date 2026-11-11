@@ -1,9 +1,9 @@
 package gg.top.minecraft
 
-import com.google.gson.FieldNamingPolicy
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
 
-val gson: Gson = GsonBuilder()
-    .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-    .create()
+/** The member as a string, null when missing, JSON null or not a primitive. Numbers keep their exact digits. */
+internal fun JsonObject.string(name: String): String? = get(name)?.takeIf { it.isJsonPrimitive }?.asString
+
+internal fun JsonObject.requireString(name: String): String = string(name) ?: throw JsonParseException("Missing $name")

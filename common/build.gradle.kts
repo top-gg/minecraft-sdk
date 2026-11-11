@@ -1,11 +1,5 @@
 plugins {
-    // No shadow here — common is bundled into platform JARs
     `java-library`
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 kotlin {
@@ -13,10 +7,15 @@ kotlin {
 }
 
 dependencies {
-    // No Minecraft dependencies — platform-agnostic
+    api(project(":api"))
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.code.gson:gson:2.11.0")
-    implementation("com.moandjiezana.toml:toml4j:0.7.2")
-    compileOnly("org.slf4j:slf4j-api:1.7.36")
-    api(project(":api"))
+
+    testImplementation(platform("org.junit:junit-bom:5.14.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
