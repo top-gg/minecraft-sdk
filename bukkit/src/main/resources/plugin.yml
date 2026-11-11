@@ -1,0 +1,15 @@
+name: ${name}
+version: '${version}'
+main: gg.top.minecraft.bukkit.TopggBukkit
+api-version: '1.13'
+description: Links this server to top.gg and reports its metrics.
+website: https://top.gg
+commands:
+  topgg:
+    description: Manage the top.gg link of this server.
+    usage: /<command> [auth <code>|unlink|info|stats]
+    permission: topgg.admin
+permissions:
+  topgg.admin:
+    description: Allows /topgg.
+    default: op
