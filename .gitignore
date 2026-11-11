@@ -15,8 +15,10 @@ Thumbs.db
 
 # Kotlin
 *.class
+.kotlin/
 
 # Runtime
 run/
 logs/
 docker_data/
+testing/run/
