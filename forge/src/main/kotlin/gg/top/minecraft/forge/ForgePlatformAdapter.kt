@@ -1,65 +1,49 @@
 package gg.top.minecraft.forge
 
-import gg.top.minecraft.api.models.ServerMetrics
-import gg.top.minecraft.platform.CommandHandler
+import gg.top.minecraft.TopggPlugin
+import gg.top.minecraft.forge.compat.modVersion
+import gg.top.minecraft.metrics.ServerMetrics
+import gg.top.minecraft.metrics.jvmUptimeSeconds
 import gg.top.minecraft.platform.PlatformAdapter
+import gg.top.minecraft.platform.PlatformLogger
+import gg.top.minecraft.platform.ServerInfo
 import net.minecraft.server.MinecraftServer
-import org.slf4j.Logger
+import net.minecraftforge.fml.loading.FMLPaths
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
 
-class ForgePlatformAdapter(
-    private val server: MinecraftServer,
-    private val mod: TopggForgeMod,
-) : PlatformAdapter {
+internal class ForgePlatformAdapter : PlatformAdapter {
+    // Set on ServerStartedEvent, before anything below reads it.
+    lateinit var server: MinecraftServer
 
-    private val startTime = System.currentTimeMillis()
-
-    override val metrics: ServerMetrics
-        get() {
-            val tickTimes = server.tickTimes
-            val mspt = if (tickTimes.isNotEmpty()) (tickTimes.average() / 1_000_000.0).toLong() else 50L
-            val tps = if (mspt > 0) (1000L / mspt).coerceAtMost(20L) else 20L
-            return ServerMetrics(
-                onlinePlayers = server.playerCount,
-                maxPlayers = server.maxPlayers,
-                uptime = System.currentTimeMillis() - startTime,
-                tps = tps,
-                mspt = mspt,
-                currentWorldSize = 0,
-            )
-        }
-
-    override val serverVersion: String
-        get() = server.serverVersion
-
-    override val platformName: String
-        get() = "Forge"
-
-    override val configDir: Path
-        get() = server.serverDirectory.toPath().resolve("config").resolve("topgg")
-
-    override val logger: Logger
-        get() = LoggerFactory.getLogger("Topgg")
-
-    override fun registerCommand(name: String, handler: CommandHandler) {
-        mod.commandHandlers[name] = handler
+    override val platformName = "Forge"
+    override val serverVersion: String get() = server.serverVersion
+    override val pluginVersion = modVersion(TopggForgeMod.MOD_ID)
+    override val configDir: Path = FMLPaths.CONFIGDIR.get().resolve("topgg")
+    override val dataDir: Path = FMLPaths.GAMEDIR.get().resolve("topgg")
+    override val logger = object : PlatformLogger {
+        private val log = LoggerFactory.getLogger("Topgg")
+        override fun info(message: String) = log.info(message)
+        override fun warn(message: String, error: Throwable?) = log.warn(message, error)
     }
 
-    override fun scheduleRepeating(task: () -> Unit, intervalTicks: Long) {
-        val thread = Thread({
-            while (!Thread.currentThread().isInterrupted) {
-                try {
-                    Thread.sleep(intervalTicks * 50)
-                    task()
-                } catch (_: InterruptedException) {
-                    break
-                }
-            }
-        }, "Topgg-Reporter")
-        thread.isDaemon = true
-        thread.start()
+    val plugin = TopggPlugin(this)
+
+    override fun serverInfo() = ServerInfo(server.motd, server.localIp, server.port)
+
+    override fun collectMetrics(): ServerMetrics {
+        val border = server.overworld().worldBorder.size.toInt()
+        return ServerMetrics(
+            playersOnline = server.playerCount,
+            playersMax = server.maxPlayers,
+            uptimeSeconds = jvmUptimeSeconds(),
+            tickRate = plugin.tickTracker.tickRate(),
+            tickDurationAvg = plugin.tickTracker.tickDurationAvg(),
+            worldSizeX = border,
+            worldSizeY = border,
+        )
     }
 
-    override fun shutdown() {}
+    // Once the server is stopped, before ServerStoppingEvent, execute runs tasks inline on the calling thread.
+    override fun runOnMainThread(task: Runnable) = server.execute { if (!server.isStopped) task.run() }
 }
