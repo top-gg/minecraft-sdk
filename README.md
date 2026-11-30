@@ -1,10 +1,11 @@
 # Top.gg Minecraft Plugin
 
-[![Build](https://github.com/top-gg/minecraft-sdk/actions/workflows/build.yml/badge.svg)](https://github.com/top-gg/minecraft-sdk/actions/workflows/build.yml)
+[![Tests](https://github.com/top-gg/minecraft-sdk/actions/workflows/tests.yml/badge.svg)](https://github.com/top-gg/minecraft-sdk/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/top-gg/minecraft-sdk)](https://github.com/top-gg/minecraft-sdk/releases/latest)
 
 Links your Minecraft server to top.gg, creates its draft listing, reports server metrics, and delivers votes to your plugins.
 
-[Download](https://github.com/top-gg/minecraft-sdk/actions/workflows/build.yml) · [Quick start](#quick-start) · [Configuration](docs/configuration.md) · [Developer API](docs/developers.md)
+[Download](https://github.com/top-gg/minecraft-sdk/releases/latest) · [Quick start](#quick-start) · [Configuration](docs/configuration.md) · [Developer API](docs/developers.md)
 
 ## Supported platforms
 
@@ -20,7 +21,7 @@ Fabric, Forge, NeoForge and Sponge ship one jar per version range. The jar name 
 
 ## Install
 
-1. Download the jar for your platform and Minecraft version from the latest build.
+1. Download the jar for your platform and Minecraft version from the [latest release](https://github.com/top-gg/minecraft-sdk/releases/latest).
 2. Put it in `plugins/` (Bukkit, Spigot, Paper) or `mods/` (Fabric, Forge, NeoForge, Sponge). Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api).
 3. Start the server once. The plugin writes its config file with every option commented out.
 
@@ -72,7 +73,7 @@ All options live in `config.properties`. See [configuration](docs/configuration.
 ./gradlew :api:test :common:test :bukkit:build
 ```
 
-Gradle 9 runs on JDK 25 and picks Java 8, 17, 21 or 25 per module. Each loader takes its Minecraft version as a `-P` property; see `testing/targets/*.env` and `.github/workflows/build.yml` for the exact arguments.
+Gradle 9 runs on JDK 25 and picks Java 8, 17, 21 or 25 per module. Each loader takes its Minecraft version as a `-P` property; see `testing/targets/*.env` and `.github/workflows/_build.yml` for the exact arguments.
 
 ## Built with
 
@@ -82,7 +83,7 @@ Gradle 9 runs on JDK 25 and picks Java 8, 17, 21 or 25 per module. Each loader t
 
 ## Contributing
 
-Open an issue or a pull request. Run the tests and at least one smoke target from [testing](docs/testing.md) before you push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+Open an issue, or a pull request against `develop`. `main` only receives releases. Run the tests and at least one smoke target from [testing](docs/testing.md) before you push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and `feat`, `fix` and `perf` commits make up the changelog. Do not edit `CHANGELOG.md` or `modVersion`; the release workflow does that.
 
 ## License
 

@@ -1,0 +1,126 @@
+name: Build Plugin / Mod files
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to build. Defaults to the caller ref."
+        required: false
+        type: string
+        default: ""
+      release:
+        description: "Upload the jars to a GitHub Release instead of workflow artifacts."
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag to upload the jars to when release is true."
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}${{ matrix.mc && format(' (MC {0})', matrix.mc) || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with the version ranges in docs/configuration.md.
+        include:
+          - { platform: API, project: api }
+          - { platform: Bukkit, project: bukkit }
+          - { platform: Fabric, project: fabric, mc: "1.18.2" }
+          - { platform: Fabric, project: fabric, mc: "1.19.4" }
+          - { platform: Fabric, project: fabric, mc: "1.20.1" }
+          - { platform: Fabric, project: fabric, mc: "1.21.11" }
+          - { platform: Fabric, project: fabric, mc: "26.3" }
+          - { platform: Forge, project: forge, mc: "1.18.2" }
+          - { platform: Forge, project: forge, mc: "1.19.2" }
+          - { platform: Forge, project: forge, mc: "1.20.1" }
+          - { platform: Forge, project: forge, mc: "1.21.1" }
+          - { platform: Forge, project: forge, mc: "1.21.11" }
+          - { platform: Forge, project: forge, mc: "26.1.2" }
+          - { platform: Forge, project: forge, mc: "26.2" }
+          - { platform: Forge, project: forge, mc: "26.3" }
+          - { platform: NeoForge, project: neoforge, mc: "1.21.1" }
+          - { platform: NeoForge, project: neoforge, mc: "1.21.11" }
+          - { platform: NeoForge, project: neoforge, mc: "26.3" }
+          - { platform: Sponge, project: sponge, mc: "1.18.2", sponge_api: "9.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.19.4", sponge_api: "10.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.20.6", sponge_api: "11.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.1", sponge_api: "12.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.3", sponge_api: "13.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.4", sponge_api: "14.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.5", sponge_api: "15.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.8", sponge_api: "16.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.10", sponge_api: "17.0.0" }
+          - { platform: Sponge, project: sponge, mc: "1.21.11", sponge_api: "18.0.0-SNAPSHOT" }
+          - { platform: Sponge, project: sponge, mc: "26.1.2", sponge_api: "19.0.0-SNAPSHOT" }
+          - { platform: Sponge, project: sponge, mc: "26.2", sponge_api: "20.0.0-SNAPSHOT" }
+          - { platform: Sponge, project: sponge, mc: "26.3", sponge_api: "21.0.0-SNAPSHOT" }
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+            21
+            25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          # Only the default branch writes the cache unless told otherwise, and work lands on develop.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Build jar
+        id: build
+        env:
+          RELEASE: ${{ inputs.release }}
+          PLATFORM: ${{ matrix.platform }}
+          PROJECT: ${{ matrix.project }}
+          MC: ${{ matrix.mc }}
+          SPONGE_API: ${{ matrix.sponge_api }}
+        run: |
+          set -euo pipefail
+          version=$(grep '^modVersion=' gradle.properties | cut -d= -f2)
+          args=()
+          # Release jars carry the plain version, every other build a dev suffix.
+          if [[ "$RELEASE" != "true" ]]; then
+            sha=$(git rev-parse --short=7 HEAD)
+            version+="-dev.$sha"
+            args+=("-PbuildSha=$sha")
+          fi
+          if [[ -n "$MC" ]]; then args+=("-PmcVersion=$MC"); fi
+          if [[ -n "$SPONGE_API" ]]; then args+=("-PspongeApiVersion=$SPONGE_API"); fi
+          ./gradlew ":$PROJECT:build" "${args[@]}"
+          artifact="Topgg-$PLATFORM-$version${MC:++mc$MC}"
+          # The api artifact holds the jar and its sources.
+          if [[ "$PROJECT" != api ]]; then artifact+=.jar; fi
+          echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        if: ${{ !inputs.release }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.build.outputs.artifact }}
+          path: ${{ matrix.project }}/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload to release
+        if: ${{ inputs.release }}
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          files: ${{ matrix.project }}/build/libs/*.jar
+          fail_on_unmatched_files: true

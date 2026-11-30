@@ -1,0 +1,40 @@
+name: "Test Commit"
+
+on:
+  pull_request:
+  push:
+    branches: [ "develop" ]
+    paths:
+      - api/**
+      - common/**
+      - gradle/**
+      - settings.gradle.kts
+      - build.gradle.kts
+      - gradle.properties
+      - gradlew
+      - gradlew.bat
+      - .github/workflows/tests.yml
+
+jobs:
+  test:
+    name: Gradle test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Run tests (api + common)
+        run: ./gradlew :api:test :common:test

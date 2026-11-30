@@ -35,7 +35,7 @@ repositories { mavenLocal() }
 dependencies { compileOnly("gg.top.minecraft:api:1.0.0") }
 ```
 
-Each CI build also uploads the api jar and its sources as the `Topgg-API-<version>` artifact.
+Each release also attaches the api jar and its sources as `api-<version>.jar` and `api-<version>-sources.jar`.
 
 ```java
 import gg.top.minecraft.api.TopggVote;
