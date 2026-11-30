@@ -83,7 +83,7 @@ Gradle 9 runs on JDK 25 and picks Java 8, 17, 21 or 25 per module. Each loader t
 
 ## Contributing
 
-Open an issue, or a pull request against `develop`. `main` only receives releases. Run the tests and at least one smoke target from [testing](docs/testing.md) before you push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and `feat`, `fix` and `perf` commits make up the changelog. Do not edit `CHANGELOG.md` or `modVersion`; the release workflow does that.
+Open an issue, or a pull request against `develop`. `main` only receives releases. Run the tests and at least one smoke target from [testing](docs/testing.md) before you push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and `feat`, `fix` and `perf` commits make up the changelog. Do not edit `CHANGELOG.md` or `modVersion`; the release workflow does that. The full code and review rules are in [AGENTS.md](AGENTS.md).
 
 ## License
 
