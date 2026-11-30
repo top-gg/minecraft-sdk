@@ -87,4 +87,4 @@ Open an issue, or a pull request against `develop`. `main` only receives release
 
 ## License
 
-MIT.
+[MIT](LICENSE.md).
