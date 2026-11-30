@@ -64,7 +64,7 @@ public final class Rewards {
 }
 ```
 
-`TopggVote` carries `getId`, `getProjectId`, `getUserId`, `getUserPlatformId`, `getUserName`, `getWeight` (2 on weekends), `getCreatedAt`, `getExpiresAt` and `getQuery`. `getUserPlatformId` and `getUserName` can be null.
+`TopggVote` carries `getId`, `getProjectId`, `getUserId`, `getUserPlatformId`, `getUserName`, `getWeight` (2 on weekends), `getCreatedAt`, `getExpiresAt` and `getQuery`. `getUserPlatformId` and `getUserName` can be null. Kotlin plugins read them as properties (`vote.userName` is a `String?`) and can pass a lambda: `TopggVoteListener { vote -> ... }`.
 
 Rules:
 

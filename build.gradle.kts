@@ -29,7 +29,7 @@ allprojects {
 }
 
 subprojects {
-    if (name != "api") apply(plugin = "org.jetbrains.kotlin.jvm")
+    apply(plugin = "org.jetbrains.kotlin.jvm")
 
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions.jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)

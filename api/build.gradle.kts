@@ -4,8 +4,12 @@ plugins {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(8)
     withSourcesJar()
+}
+
+kotlin {
+    jvmToolchain(8)
+    explicitApi()
 }
 
 dependencies {
